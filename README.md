@@ -12,7 +12,7 @@ This is a hosted (remote) server. There is nothing to install: you add one URL t
 | Transport | Streamable HTTP |
 | Sign-in | OAuth with PKCE in the browser, or an EchoCall API key as a bearer token |
 | Access levels | Read only, or read and change |
-| Tools | Built from the EchoCall API v1: 178 tools in 18 areas, 279 tools in 20 areas for reseller accounts. Your AI app loads the core first and finds the rest with `search_tools` |
+| Tools | Built from the EchoCall API v1: 177 tools in 18 areas, 275 tools in 20 areas for reseller accounts. Your AI app loads the core first and finds the rest with `search_tools` |
 | MCP Registry | `de.echocall/echocall` |
 | Price | No extra charge. Works during the free trial (14 days, no credit card) and with pay as you go |
 
@@ -79,10 +79,13 @@ The key carries the same rights as in the EchoCall API.
 
 ### Which tools your AI app loads
 
-Every tool in the list takes up room in your AI app's context with each request. So without `?tags=`, EchoCall lists only the core: the tools for voice agents, phone numbers, calls and chats, voices and languages (the areas `agents`, `phonenumbers`, `conversations`, `voices` and `utilities`), plus two more:
+Every tool in the list takes up room in your AI app's context with each request. So without `?tags=`, EchoCall lists only the core: the tools for voice agents, phone numbers, calls and chats, voices and languages (the areas `agents`, `phonenumbers`, `conversations`, `voices` and `utilities`), plus up to three more:
 
-- `search_tools` finds any other tool your connection may use and returns it with its input schema.
-- `run_tool` runs such a tool with the same permissions, limits, logs and confirmations as calling it directly.
+- `search_tools` finds any other tool your connection may use and returns it with its input schema and the tool to run it with.
+- `run_read_tool` runs such a tool when it only reads.
+- `run_write_tool` runs such a tool when it creates, changes or deletes something. A read only connection does not get it.
+
+Both run tools work with the same permissions, limits, logs and confirmations as calling the tool directly, and each refuses the other kind, so your AI app always knows whether a call can change something. They replace the single `run_tool` of API 1.28.0 to 1.33.0.
 
 Your AI app keeps every function of the API without reading all tool definitions up front. To load more areas from the start, append them to the URL:
 
@@ -92,9 +95,9 @@ https://hub.echocall.de/mcp?tags=core,billing
 
 | URL | Tools listed |
 | --- | --- |
-| `https://hub.echocall.de/mcp` | The core areas, plus `search_tools` and `run_tool` |
-| `…/mcp?tags=core,billing` | The core areas and billing, plus `search_tools` and `run_tool` |
-| `…/mcp?tags=agents,conversations` | Only these areas, plus `search_tools` and `run_tool` |
+| `https://hub.echocall.de/mcp` | The core areas, plus `search_tools`, `run_read_tool` and `run_write_tool` |
+| `…/mcp?tags=core,billing` | The core areas and billing, plus `search_tools`, `run_read_tool` and `run_write_tool` |
+| `…/mcp?tags=agents,conversations` | Only these areas, plus `search_tools`, `run_read_tool` and `run_write_tool` |
 | `…/mcp?tags=all` | Every tool at once, as before API 1.28.0 |
 
 ## What your AI app can do
@@ -112,14 +115,14 @@ https://hub.echocall.de/mcp?tags=core,billing
 | `tickets` | 5 | Open, answer and close support tickets |
 | `webhooks` | 7 | Event notifications for your own systems |
 | `integrations` | 20 | Calendar and contact center integrations of your agents, bookings and permissions |
-| `billing` | 27 | Balance and top-ups, pay as you go, invoices, payment methods, plans, subscriptions, orders, usage and one-time setup services |
+| `billing` | 26 | Balance and top-ups, pay as you go, invoices, payment methods, plans, subscriptions, orders, usage and one-time setup services |
 | `team` | 10 | Team members and invites, live chat agents and their status |
 | `presence` | 10 | AI avatar Presence: devices, commands, live sessions and usage |
 | `developer` | 8 | API keys, API request logs and the AI apps connected to your workspace |
 | `users` | 7 | Your profile, billing address, usage and limits, and which warning mails you get and how often |
 | `notifications` | 5 | Your notification inbox and product announcements |
 | `utilities` | 2 | Service health and localization helpers |
-| `reseller` | 95 | Customer accounts, plans, credits, invoices, phone numbers and a number stock to bill on, pricing, branding and email, for reseller accounts only |
+| `reseller` | 92 | Customer accounts, plans, credits, invoices, phone numbers and a number stock to bill on, pricing, branding and email, for reseller accounts only |
 | `provisioning` | 6 | Account lifecycle hooks, for reseller accounts only |
 
 Example requests:
@@ -129,7 +132,7 @@ Example requests:
 - "Add our new pricing page to the knowledge of the Reception agent."
 - "Set up a campaign for tomorrow's appointment reminders, but do not start it yet."
 
-Every tool tells your AI app whether it only reads. Irreversible tools and tools that cost money, such as buying a number, say so at the start of their description and only run after a confirmation: EchoCall first answers with a confirmation request, and your AI app has to ask you for a clear yes. A connection can run at most 10 actions that cost money per hour.
+Every tool tells your AI app whether it only reads or changes something, so your AI app can ask you before a change. Irreversible tools and tools that cost money, such as buying a number, say so at the start of their description and only run after a confirmation: EchoCall first answers with a confirmation request, and your AI app has to ask you for a clear yes. A connection can run at most 10 actions that cost money per hour. Booking money into or out of a customer's balance (reseller accounts) and setting up automatic top-ups are not available to AI apps at all; they stay in the hub and the API.
 
 ## Security
 
