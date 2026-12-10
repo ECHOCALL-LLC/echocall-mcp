@@ -150,7 +150,7 @@ Important: with read and change, an AI app can also delete agents, buy phone num
 
 ## Requirements
 
-An EchoCall account. MCP works during the free trial, with pay as you go and with a plan from your EchoCall partner, at no extra charge, so you can connect right after signing up at [hub.echocall.de](https://hub.echocall.de) and try it for 14 days, no credit card required.
+An EchoCall account. MCP works during the free trial, with pay as you go and with a plan from your EchoCall partner, at no extra charge, so you can connect right after signing up at [hub.echocall.de](https://hub.echocall.de) and try it for 14 days, no credit card required. The balance is topped up (`deposit_balance`) once pay as you go runs; `start_pay_as_you_go` ends the trial early and keeps what is left of the free minutes and chats until the trial's last day.
 
 ## Links
 
