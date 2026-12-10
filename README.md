@@ -12,7 +12,7 @@ This is a hosted (remote) server. There is nothing to install: you add one URL t
 | Transport | Streamable HTTP |
 | Sign-in | OAuth with PKCE in the browser, or an EchoCall API key as a bearer token |
 | Access levels | Read only, or read and change |
-| Tools | Built from the EchoCall API v1: 177 tools in 18 areas, 275 tools in 20 areas for reseller accounts. Your AI app loads the core first and finds the rest with `search_tools` |
+| Tools | Built from the EchoCall API v1: 183 tools in 19 areas, 281 tools in 21 areas for reseller accounts. Your AI app loads the core first and finds the rest with `search_tools` |
 | MCP Registry | `de.echocall/echocall` |
 | Price | No extra charge. Works during the free trial (14 days, no credit card) and with pay as you go |
 
@@ -111,10 +111,11 @@ https://hub.echocall.de/mcp?tags=core,billing
 | `knowledge` | 15 | Add website pages, files and other sources to the knowledge of voice and chat agents, refresh, sync or remove them |
 | `voices` | 3 | The EchoCall voice library and voice models |
 | `phonenumbers` | 17 | Search and buy numbers, numbers available right away, verification, renewal, assignment to agents and the connection details of the EchoCall SIP gateway for your own phone system |
+| `calls` | 2 | Single outbound calls: one of your voice agents calls one number now, and you read how the call ended |
 | `batchcalling` | 7 | Create, review, start or cancel outbound call campaigns |
 | `tickets` | 5 | Open, answer and close support tickets |
 | `webhooks` | 7 | Event notifications for your own systems |
-| `integrations` | 20 | Calendar and contact center integrations of your agents, bookings and permissions |
+| `integrations` | 24 | Calendar and contact center integrations of your agents, bookings and permissions, and the actions of a connected integration such as Cal.com, Shopify or Zendesk, run directly |
 | `billing` | 26 | Balance and top-ups, pay as you go, invoices, payment methods, plans, subscriptions, orders, usage and one-time setup services |
 | `team` | 10 | Team members and invites, live chat agents and their status |
 | `presence` | 10 | AI avatar Presence: devices, commands, live sessions and usage |
@@ -125,12 +126,15 @@ https://hub.echocall.de/mcp?tags=core,billing
 | `reseller` | 92 | Customer accounts, plans, credits, invoices, phone numbers and a number stock to bill on, pricing, branding and email, for reseller accounts only |
 | `provisioning` | 6 | Account lifecycle hooks, for reseller accounts only |
 
+Calls and campaigns reach every country. Refused are only premium-rate and special service numbers (value-added, shared-cost, directory, personal and satellite numbers) and numbers without the international format. Where EchoCall's network does not reach a destination, the call ends as `failed` with the `failureReason` `destination_not_reachable`; call such a destination from a number on your own SIP trunk by passing it as `fromPhoneNumberId`. In EchoHub, the help article "International calls and your own SIP trunk" shows the steps, and the [API reference](https://echocall.de/docs) documents `failureReason`.
+
 Example requests:
 
 - "How many calls did we get yesterday, and what were they about?"
 - "Add to the greeting that we are closed on December 24."
 - "Add our new pricing page to the knowledge of the Reception agent."
 - "Set up a campaign for tomorrow's appointment reminders, but do not start it yet."
+- "Have the Reception agent call this customer back now, and tell me how the call ended."
 
 Every tool tells your AI app whether it only reads or changes something, so your AI app can ask you before a change. Irreversible tools and tools that cost money, such as buying a number, say so at the start of their description and only run after a confirmation: EchoCall first answers with a confirmation request, and your AI app has to ask you for a clear yes. A connection can run at most 10 actions that cost money per hour. Booking money into or out of a customer's balance (reseller accounts) and setting up automatic top-ups are not available to AI apps at all; they stay in the hub and the API.
 
